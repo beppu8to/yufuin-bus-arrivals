@@ -129,6 +129,20 @@ assert.ok(logic.evaluateTrain(trains.aru_am, "2026-11-03").summary.indexOf("運�
   assert.strictEqual(planned("mori6", ymd), "scheduled", ymd);
 });
 
+assert.strictEqual(planned("aru_am", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("aru_pm", "2026-12-03"), "unconfirmed");
+assert.ok(logic.evaluateTrain(trains.aru_am, "2026-12-03").summary.indexOf("運休の証明ではなく") !== -1);
+assert.strictEqual(planned("kanpachi", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("ichiroku", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("sevenstars_yufuin", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("sevenstars_waita", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("sevenstars_premium_b", "2026-12-03"), "unconfirmed");
+assert.strictEqual(planned("sevenstars_qualita_1128", "2026-12-03"), "not_scheduled");
+assert.strictEqual(trains.aru_am.operation.valid_to, "2027-02-28");
+assert.ok(trains.aru_am.operation.scheduled_dates.indexOf("2027-03-01") === -1);
+assert.strictEqual(logic.evaluateTrain(trains.mori3, "2026-12-03").counts_as_active, false);
+assert.strictEqual(logic.evaluateTrain(trains.yufu73, "2026-12-03").counts_as_active, true);
+
 ["2026-12-05", "2027-01-16", "2027-01-17", "2027-02-28"].forEach(function (ymd) {
   assert.strictEqual(planned("mori3", ymd), "scheduled", ymd);
   assert.strictEqual(planned("mori4", ymd), "scheduled", ymd);
@@ -298,29 +312,52 @@ assert.ok(fresh.indexOf("https://kamenoibus.com/archive/3724.html") !== -1);
 assert.ok(fresh.indexOf("ゆのかぜ") !== -1);
 assert.ok(fresh.indexOf("12月3日") !== -1);
 assert.ok(fresh.indexOf("https://kamenoibus.com/archive/3728.html") !== -1);
-assert.ok(fresh.indexOf("2026-11-14 13:14–13:18 JST") !== -1);
+assert.ok(fresh.indexOf("2026-12-03 06:39–06:45 JST") !== -1);
+assert.ok(fresh.indexOf("3784") === -1);
+assert.ok(fresh.indexOf("11月18日") === -1);
 assert.ok(fresh.indexOf("リアルタイム") !== -1 || fresh.indexOf("ページを開いた時刻ではない") !== -1);
 assert.ok(fresh.indexOf("九州のりものinfo") !== -1);
 assert.ok(fresh.indexOf("平常運転") === -1);
 assert.ok(fresh.indexOf("すべて通常") === -1);
 assert.ok(fresh.indexOf("最新情報を確認できません") === -1);
 var onInspection = logic.renderDisruption(disruption, "2026-12-03", fixedNow);
-assert.ok(onInspection.indexOf("表示日がこの運休日です") !== -1);
-var staleNow = new Date("2026-11-16T02:00:00+09:00");
-var staleHtml = logic.renderDisruption(disruption, "2026-11-16", staleNow);
+assert.ok(onInspection.indexOf("表示日にはこの告知がかかっています") !== -1);
+assert.ok(onInspection.indexOf("12月3日") !== -1);
+assert.ok(onInspection.indexOf("別府周遊コース") !== -1);
+var onWinter = logic.renderDisruption(disruption, "2026-12-14", fixedNow);
+assert.ok(onWinter.indexOf("表示日がこの運休日です") !== -1);
+var staleNow = new Date("2026-12-04T07:00:00+09:00");
+var staleHtml = logic.renderDisruption(disruption, "2026-12-04", staleNow);
 assert.ok(staleHtml.indexOf("最新情報を確認できません。前回確認時の参考情報です。公式サイトでご確認ください。") !== -1);
 assert.ok(staleHtml.indexOf("観光快速ゆふりん") !== -1);
-assert.strictEqual(disruption.checked_at, "2026-11-14T13:18:22+09:00");
-assert.strictEqual(disruption.checked_window_jst, "2026-11-14 13:14–13:18 JST");
+assert.strictEqual(disruption.checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(disruption.checked_window_jst, "2026-12-03 06:39–06:45 JST");
+assert.strictEqual(disruption.is_realtime, false);
+assert.strictEqual(disruption.coverage, "partial");
+assert.strictEqual(disruption.current_relevant_notices.length, 2);
+assert.strictEqual(disruption.current_relevant_notices[0].id, "kamenoi-yufurin-20261017");
+assert.strictEqual(disruption.current_relevant_notices[1].id, "kamenoi-yunokaze-20261203");
+assert.strictEqual(disruption.upcoming_relevant_notices.length, 1);
 
 var card = logic.seasonalCardHtml(seasonal, "2026-11-07", "arrival", fixedNow);
 assert.ok(card.indexOf("或る列車 午前便") !== -1);
 assert.ok(card.indexOf("運転予定") !== -1);
 assert.ok(card.indexOf("運行状況未確認") !== -1);
 assert.ok(card.indexOf("平常運転") === -1);
-assert.ok(card.indexOf("2026-11-15 06:53 JST") !== -1);
-assert.strictEqual(seasonal.checked_at, "2026-11-15T06:53:16+09:00");
-assert.strictEqual(seasonal.research_date, "2026-11-15");
+assert.ok(card.indexOf("2026-12-03 06:45 JST") !== -1);
+assert.strictEqual(seasonal.checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(seasonal.research_date, "2026-12-03");
+function sourceById(id) {
+  return seasonal.sources.filter(function (s) { return s.id === id; })[0];
+}
+assert.strictEqual(sourceById("winter").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("mori").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("mori3_detail").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("yufu73_detail").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("aru_times").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("kanpachi_news").checked_at, "2026-12-03T06:45:00+09:00");
+assert.strictEqual(sourceById("seven_news").checked_at, "2026-11-15T06:53:16+09:00");
+assert.ok(sourceById("seven_news").notes.indexOf("maintenance") !== -1);
 var todayById = {};
 seasonal.today.forEach(function (row) { todayById[row.train_id] = row; });
 ["mori1", "mori2", "mori3", "mori4", "mori5", "mori6", "aru_am"].forEach(function (id) {

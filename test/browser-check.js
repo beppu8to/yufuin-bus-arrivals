@@ -117,7 +117,7 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-11-14 13:14–13:18 JST") !== -1);
+  check("checked window", todayText.indexOf("2026-12-03 06:39–06:45 JST") !== -1);
   check("no normal claim", todayText.indexOf("平常運転") === -1);
   check("selected date", todayText.indexOf("表示日 2026年11月7日（土）") !== -1);
   var yufurinRow = await evalIn("document.querySelector('#chrono-body tr.rte-yufurin') && document.querySelector('#chrono-body tr.rte-yufurin').innerText");
@@ -191,9 +191,34 @@ async function main() {
 
   await open("http://127.0.0.1:" + port + "/?date=2026-12-03");
   var dec3 = await evalIn("document.getElementById('disruption-panel').innerText");
-  check("dec3 yunokaze", dec3.indexOf("表示日がこの運休日です") !== -1);
+  check("dec3 yunokaze", dec3.indexOf("12月3日") !== -1 && dec3.indexOf("表示日にはこの告知がかかっています") !== -1 && dec3.indexOf("全便運休") !== -1);
+  check("dec3 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月3日（木）") !== -1);
   var yuno = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆのかぜ')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("yunokaze suspended row", yuno.indexOf("運休") !== -1, yuno);
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec3 yufu73 only at 12:27", slot.indexOf("特急ゆふ73号") !== -1 && slot.indexOf("運転予定") !== -1 && slot.split("12:27\t").length === 2, slot);
+  var dec3jr = await evalIn("document.getElementById('panel-jr').innerText");
+  check("dec3 mori3 kept as not scheduled", dec3jr.indexOf("ゆふいんの森3号") !== -1 && dec3jr.indexOf("運転設定なし") !== -1);
+  var dec3aru = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午前便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec3 aru unconfirmed", dec3aru.indexOf("未確認") !== -1 && dec3aru.indexOf("運休の証明ではなく") !== -1 && dec3aru.indexOf("運転設定なし") === -1, dec3aru);
+  var dec3kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec3 kanpachi not from weekday", dec3kan.indexOf("かんぱち") !== -1 && dec3kan.indexOf("未確認") !== -1 && dec3kan.indexOf("運転予定") === -1, dec3kan);
+  fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
+  await cdp(ws, "Emulation.setDeviceMetricsOverride", {
+    width: 1280, height: 900, deviceScaleFactor: 1, mobile: false
+  }, session);
+  await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;})[0].scrollIntoView({block:'center'})");
+  await sleep(200);
+  var dec3jrShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec3-jr-desktop.png", Buffer.from(dec3jrShot.data, "base64"));
+  await evalIn("document.getElementById('tab-bus').click()");
+  await sleep(50);
+  await evalIn("document.getElementById('disruption-panel').scrollIntoView()");
+  await sleep(200);
+  var dec3busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec3-disruption-desktop.png", Buffer.from(dec3busShot.data, "base64"));
 
   await evalIn("document.querySelector('#group-seg button[data-value=\"fukuoka\"]').click()");
   await sleep(50);
