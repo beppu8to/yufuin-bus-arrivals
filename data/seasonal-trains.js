@@ -1,8 +1,8 @@
 var SEASONAL_DATA = {
   "schema_version": 1,
-  "checked_at": "2026-11-15T06:53:16+09:00",
+  "checked_at": "2026-12-04T06:52:00+09:00",
   "time_zone": "Asia/Tokyo",
-  "research_date": "2026-11-15",
+  "research_date": "2026-12-04",
   "not_a_live_feed": true,
   "scope": "Known Yufuin special/seasonal train families; not an exhaustive charter/repositioning registry",
   "sources": [
@@ -11,8 +11,8 @@ var SEASONAL_DATA = {
       "url": "https://www.jrkyushu-aruressha.jp/train-status-info",
       "title": "或る列車 運転日・時刻",
       "published_as_of": "2026-07",
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Times readable; operation-calendar colors are lost by text extraction. Do not interpret all calendar numbers as operating days."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04. Times still Hakata 10:58頃発 / Yufuin 14:08頃着 and Yufuin 15:00頃発 / Hakata 18:03頃着. The page still says the schedule is as of July 2026. HTML marks some days with class attr0, and those December days match the already transcribed JR-sales union (5, 6, 7, 12, 13, 14, 19, 20, 21) without separating morning and afternoon. 2026-12-04 has no attr0. An unmarked cell is not non-operation, and the class does not prove direction, so both directions stay unconfirmed. No new sales dates were added."
     },
     {
       "id": "aru_release",
@@ -43,24 +43,24 @@ var SEASONAL_DATA = {
       "url": "https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2026/10/22/20261022_Winter_2026_Special_Train_Operation_Plan_1.pdf",
       "title": "2026冬季臨時列車・D&S運転計画",
       "published_as_of": "2026-10-22",
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "WebFetch full primary text read; raw PDF download HTTP403. Valid December 2026-February 2027."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04 full primary text. Valid December 2026-February 2027. Mori1/2/5/6 operate every day 12/1-31. Mori3/4 operate 12/5-31 (not 12/1-4), 1/1-12, 16, 17, 22-31, and 2/1-28. Days they do not operate use ゆふ73/74 at the same times and stops. No other Kudai/Yufuin temporary train was listed. 36 plus 3 calendar colors were not in the text, and the table does not name Yufuin, so it was not added. 2026-12-04 is inside the Mori1/2/5/6 every-day span and outside the Mori3/4 span."
     },
     {
       "id": "mori",
       "url": "https://www.jrkyushu.co.jp/trains/yufuinnomori/",
       "title": "ゆふいんの森公式",
       "published_as_of": "2026-10-22",
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Timetable revised 2026-03-14. Confirms replacements with same times/stops; next detailed calendar for March onward expected mid-January 2027."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04. Timetable still revised 2026-03-14. Summary table shows 1号 由布院11:31着, 2号 12:01発, 3号 12:32発, 4号 15:56発, 5号 16:50着, 6号 17:17発. The calendar graphic colors were not in the text. Page still says the next detailed calendar for March onward is expected mid-January 2027, and the page information is dated 2026-10-22. When Mori does not run, ゆふ operates at the same time."
     },
     {
       "id": "mori3_detail",
       "url": "https://www.jrkyushu-timetable.jp/sp/2611/0016/00168001.html?d=20261031&t=2879201",
       "title": "JR公式 ゆふいんの森3号 8003D",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Full official train detail read: Yufuin 12:27 arrival,12:32 departure; excluded Nov30-Dec4,Jan13-15,18-21. Query contains an October date; use season releases for validity."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04 on the stored URL: Yufuin 12:27 arrival, 12:32 departure. Suspension note still lists Oct 23, Nov 30-Dec 4, Jan 13-15 and 18-21. The 2026-12-04 Yufuin departure board shows ゆふ73号 at 12:32, not ゆふいんの森3号."
     },
     {
       "id": "mori4_detail",
@@ -83,16 +83,16 @@ var SEASONAL_DATA = {
       "url": "https://www.jrkyushu-kanpachiichiroku.jp/info/",
       "title": "かんぱち・いちろく 運行ルート・時刻",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Calendar heading Jul17 2026-Feb27 2027 including JR and agency products. Color/date body not recoverable by text fetch. Pattern MonThuSat/TueFriSun is not sufficient exact-day evidence."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04 as text. Calendar heading still Jul 17 2026-Feb 27 2027, including JR and agency products. The month calendars are images; the December image returned HTTP 403, so colors were not read. Weekday labels remain Kanpachi Mon/Thu/Sat and Ichiroku Tue/Fri/Sun. That pattern must not generate 2026-12-04 (Friday) as an Ichiroku operating day."
     },
     {
       "id": "kanpachi_reserve",
       "url": "https://www.jrkyushu-kanpachiichiroku.jp/reserve/",
       "title": "かんぱち・いちろく 行程",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "March14 2026 timetable: Kanpachi Yufuin15:41 arrival alight only; Ichiroku Yufuin12:27 departure board only. Opposite station event times not published in readable text."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04 text: March 14 2026 timetable still shows Kanpachi Yufuin 15:41 arrival, alight only, and Ichiroku Yufuin 12:27 departure, board only. Opposite station event times were still not in the readable text."
     },
     {
       "id": "kanpachi_release",
@@ -107,8 +107,8 @@ var SEASONAL_DATA = {
       "url": "https://www.jrkyushu-kanpachiichiroku.jp/news/",
       "title": "かんぱち・いちろく新着情報",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Latest listed Oct22 seat availability notification; no November cancellation seen in this listing. This is not proof of live normal operation."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04. Newest item is still 2026-12-02, a March 1-30 2027 sales-start headline. The article body and date list were not retrieved (news article URL 403), so no March dates were copied. No December 4 cancellation was in the news list. This is not proof of live normal operation, and a Friday label is not an operating day."
     },
     {
       "id": "seven_release",
@@ -124,7 +124,7 @@ var SEASONAL_DATA = {
       "title": "ななつ星2026秋冬発売",
       "published_as_of": "2026-03-27",
       "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Premium B tour Nov4-8; rail days Nov7-8. Do not confuse tour first day with Yufuin station day."
+      "notes": "Premium B tour Nov4-8; rail days Nov7-8. Do not confuse tour first day with Yufuin station day. On 2026-12-04 the news index and the stored article URL both returned only a site-maintenance page and an unknown restoration time, so this record was not reconfirmed and checked_at stays 2026-11-15. Do not fill 2026-12-04 from a third-party weekly pattern."
     },
     {
       "id": "seven_added",
@@ -179,16 +179,40 @@ var SEASONAL_DATA = {
       "url": "https://www.jrkyushu.co.jp/trains/info/oita.html",
       "title": "JR九州大分エリア運行情報",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Fetched text only maintenance fallback; live Kudai/Yufu/Mori status unknown, not proof operator website actually down."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04: text is still the maintenance fallback only. Live Kudai/Yufu/Mori status unknown. Not proof the operator website is down, and not proof of normal operation."
     },
     {
       "id": "live_root",
       "url": "https://www.jrkyushu.co.jp/trains/info/",
       "title": "JR九州運行情報",
       "published_as_of": null,
-      "checked_at": "2026-11-15T06:53:16+09:00",
-      "notes": "Same maintenance-text fallback. No private/internal endpoint or TrainNavi scraping used."
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Re-read 2026-12-04: same maintenance-text fallback. Live status remains unconfirmed. No private/internal endpoint or TrainNavi scraping used."
+    },
+    {
+      "id": "aru_march_sale",
+      "url": "https://www.jrkyushu-aruressha.jp/",
+      "title": "或る列車 2027年3月運行分の発売開始（見出しのみ）",
+      "published_as_of": "2026-12-02",
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Homepage NEWS on 2026-12-04 still listed a 2026-12-02 item for sales of March 1-29 2027 departures. The article URL returned HTTP 403, so no March dates were copied. A blank sales calendar is not non-operation. Dates after 2027-02-28 stay unconfirmed."
+    },
+    {
+      "id": "yufu73_detail",
+      "url": "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0013/00134201.html?c=28814&ym=202612&d=04",
+      "title": "JR公式 ゆふ73号 9073D（2026-12-04）",
+      "published_as_of": null,
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Yufuin 12:27 arrival, 12:32 departure. Operation sentence: Nov 30-Dec 4 and Jan 13-15, 18-21. 2026-12-04 is included in that sentence and is the last day of the December block. This replaces Mori3 and is not an extra train. The Dec 4 departure board shows ゆふ73号 at 12:32, not ゆふいんの森3号."
+    },
+    {
+      "id": "yufu74_detail",
+      "url": "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0013/00134301.html?c=28814&ym=202612&d=04",
+      "title": "JR公式 ゆふ74号 9074D（2026-12-04）",
+      "published_as_of": null,
+      "checked_at": "2026-12-04T06:52:00+09:00",
+      "notes": "Yufuin 15:46 arrival, 15:56 departure. Operation sentence matches ゆふ73号: Nov 30-Dec 4 and Jan 13-15, 18-21. 2026-12-04 is included. This replaces Mori4 and is not an extra train. The Dec 4 departure board shows ゆふ74号 at 15:56, not ゆふいんの森4号."
     }
   ],
   "trains": [
@@ -1443,7 +1467,8 @@ var SEASONAL_DATA = {
       "source_ids": [
         "autumn",
         "winter",
-        "mori3_detail"
+        "mori3_detail",
+        "yufu73_detail"
       ],
       "live_status": "unconfirmed",
       "already_present": "note_only_not_date_resolved",
@@ -1624,7 +1649,8 @@ var SEASONAL_DATA = {
       "source_ids": [
         "autumn",
         "winter",
-        "mori4_detail"
+        "mori4_detail",
+        "yufu74_detail"
       ],
       "live_status": "unconfirmed",
       "already_present": "note_only_not_date_resolved",
@@ -1692,7 +1718,8 @@ var SEASONAL_DATA = {
       "source_ids": [
         "aru_times",
         "aru_release",
-        "aru_news"
+        "aru_news",
+        "aru_march_sale"
       ],
       "live_status": "unconfirmed",
       "already_present": false,
@@ -1773,7 +1800,8 @@ var SEASONAL_DATA = {
       "source_ids": [
         "aru_times",
         "aru_release",
-        "aru_news"
+        "aru_news",
+        "aru_march_sale"
       ],
       "live_status": "unconfirmed",
       "already_present": false,
@@ -2261,6 +2289,7 @@ var SEASONAL_DATA = {
     "dates_are_JST": true
   },
   "gaps": [
+    "2026-12-04 re-read covered the winter D&S plan, the Yufuin no Mori product page, the Mori3 suspension detail, the Dec 4 Yufuin departure board and terminating-arrival details, ゆふ73/74 details, Aru times (attr0 matches the existing sales-day union and does not split direction; Dec 4 unmarked and left unconfirmed), Kanpachi news/times text (December calendar image HTTP 403), and JR operation-info pages (maintenance text only). Seven Stars news was a maintenance page, so its previous checked_at remains. March 2027 sales headlines for Aru and Kanpachi were titles only; no March dates were filled. 2026-12-04 stays unconfirmed for Aru, Kanpachi, and Ichiroku. Weekday labels were not turned into operating days.",
     "Aru complete operation calendar including agency charter directions needs browser visual read; direct JR sales positives only decoded.",
     "Kanpachi/Ichiroku calendar colors not decoded; do not claim Nov7 confirmed from Saturday rule.",
     "Sevenstars primary station timetable graphics unreadable; do not publish OCR candidates. Agency Nov28 stop exact approx times verified.",
@@ -2271,5 +2300,4 @@ var SEASONAL_DATA = {
     "No supported redistribution/feed permission established by this research."
   ],
   "related_handoff": "/workspace/yufuin-alert-research/handoff.md"
-}
-;
+};
