@@ -117,7 +117,8 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-12-04 06:46–06:52 JST") !== -1);
+  check("checked window", todayText.indexOf("2026-12-06 06:42–06:45 JST") !== -1);
+  check("dec5 caution is not a suspension", todayText.indexOf("3841") !== -1 && todayText.indexOf("公式PDFの時刻変更や運休ではなく") !== -1);
   check("no normal claim", todayText.indexOf("平常運転") === -1);
   check("selected date", todayText.indexOf("表示日 2026年11月7日（土）") !== -1);
   var yufurinRow = await evalIn("document.querySelector('#chrono-body tr.rte-yufurin') && document.querySelector('#chrono-body tr.rte-yufurin').innerText");
@@ -234,6 +235,14 @@ async function main() {
   await sleep(100);
   var dec4ichi = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec4 ichiroku not from friday", dec4ichi.indexOf("いちろく") !== -1 && dec4ichi.indexOf("未確認") !== -1 && dec4ichi.indexOf("運転予定") === -1, dec4ichi);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-06#jr");
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot6 = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec6 mori3 only at 12:27", slot6.indexOf("ゆふいんの森3号") !== -1 && slot6.indexOf("運転予定") !== -1 && slot6.indexOf("ゆふ73号は運転設定なし") !== -1 && slot6.split("12:27\t").length === 2, slot6);
+  var dec6ichi = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr, #jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec6 ichiroku not from sunday", dec6ichi.indexOf("未確認") !== -1 && dec6ichi.indexOf("運転予定") === -1, dec6ichi);
   fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
   await cdp(ws, "Emulation.setDeviceMetricsOverride", {
     width: 1280, height: 900, deviceScaleFactor: 1, mobile: false
