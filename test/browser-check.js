@@ -117,7 +117,8 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-12-06 06:42–06:45 JST") !== -1);
+  check("checked window", todayText.indexOf("2026-12-07 06:40–06:54 JST") !== -1);
+  check("dec7 rain notice on other dates", todayText.indexOf("3784") !== -1 && todayText.indexOf("始発から運行見合わせ") !== -1);
   check("dec5 caution is not a suspension", todayText.indexOf("3841") !== -1 && todayText.indexOf("公式PDFの時刻変更や運休ではなく") !== -1);
   check("no normal claim", todayText.indexOf("平常運転") === -1);
   check("selected date", todayText.indexOf("表示日 2026年11月7日（土）") !== -1);
@@ -243,6 +244,30 @@ async function main() {
   check("dec6 mori3 only at 12:27", slot6.indexOf("ゆふいんの森3号") !== -1 && slot6.indexOf("運転予定") !== -1 && slot6.indexOf("ゆふ73号は運転設定なし") !== -1 && slot6.split("12:27\t").length === 2, slot6);
   var dec6ichi = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr, #jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec6 ichiroku not from sunday", dec6ichi.indexOf("未確認") !== -1 && dec6ichi.indexOf("運転予定") === -1, dec6ichi);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-07");
+  check("dec7 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月7日（月）") !== -1);
+  var dec7notice = await evalIn("document.getElementById('disruption-panel').innerText");
+  check("dec7 rain applies", dec7notice.indexOf("表示日にはこの告知がかかっています") !== -1 && dec7notice.indexOf("ゆふいん号") !== -1 && dec7notice.indexOf("ゆのかぜ") !== -1, dec7notice);
+  check("dec7 not a live claim", dec7notice.indexOf("リアルタイムの運行情報ではありません") !== -1);
+  var dec7yufuin = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆふいん号')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 yufuingo suspended", dec7yufuin.indexOf("運休") !== -1 && dec7yufuin.indexOf("10:59") !== -1, dec7yufuin);
+  var dec7yuno = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆのかぜ')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 yunokaze suspended", dec7yuno.indexOf("運休") !== -1, dec7yuno);
+  var dec736 = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('36')!==-1 && tr.cells[0].innerText.indexOf('8:35')===0;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 route 36 not suspended", dec736.indexOf("8:35") !== -1 && dec736.indexOf("運休") === -1, dec736);
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot7 = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec7 mori3 only at 12:27", slot7.indexOf("ゆふいんの森3号") !== -1 && slot7.indexOf("運転予定") !== -1 && slot7.indexOf("ゆふ73号は運転設定なし") !== -1 && slot7.split("12:27\t").length === 2, slot7);
+  var dec7aru = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午前便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 aru morning unconfirmed", dec7aru.indexOf("或る列車 午前便") !== -1 && dec7aru.indexOf("未確認") !== -1 && dec7aru.indexOf("運転予定") === -1, dec7aru);
+  await evalIn("document.getElementById('tab-dep').click()");
+  await sleep(100);
+  var dec7pm = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午後便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 aru afternoon scheduled", dec7pm.indexOf("運転予定") !== -1 && dec7pm.indexOf("15:00頃") !== -1, dec7pm);
+  var dec7kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr, #jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec7 kanpachi not from monday", dec7kan.indexOf("かんぱち") !== -1 && dec7kan.indexOf("未確認") !== -1 && dec7kan.indexOf("運転予定") === -1, dec7kan);
   fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
   await cdp(ws, "Emulation.setDeviceMetricsOverride", {
     width: 1280, height: 900, deviceScaleFactor: 1, mobile: false
