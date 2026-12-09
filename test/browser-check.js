@@ -117,8 +117,9 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-12-07 06:40–06:54 JST") !== -1);
-  check("dec7 rain notice on other dates", todayText.indexOf("3784") !== -1 && todayText.indexOf("始発から運行見合わせ") !== -1);
+  check("checked window", todayText.indexOf("2026-12-10 06:38–06:42 JST") !== -1);
+  var nov7panel = await evalIn("document.getElementById('disruption-panel').innerText");
+  check("dec7 rain not current on other dates", nov7panel.indexOf("3784") !== -1 && nov7panel.indexOf("404") !== -1 && nov7panel.indexOf("始発から運行見合わせ") === -1, nov7panel);
   check("dec5 caution is not a suspension", todayText.indexOf("3841") !== -1 && todayText.indexOf("公式PDFの時刻変更や運休ではなく") !== -1);
   check("no normal claim", todayText.indexOf("平常運転") === -1);
   check("selected date", todayText.indexOf("表示日 2026年11月7日（土）") !== -1);
@@ -248,7 +249,7 @@ async function main() {
   await open("http://127.0.0.1:" + port + "/?date=2026-12-07");
   check("dec7 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月7日（月）") !== -1);
   var dec7notice = await evalIn("document.getElementById('disruption-panel').innerText");
-  check("dec7 rain applies", dec7notice.indexOf("表示日にはこの告知がかかっています") !== -1 && dec7notice.indexOf("ゆふいん号") !== -1 && dec7notice.indexOf("ゆのかぜ") !== -1, dec7notice);
+  check("dec7 yufurin applies rain page gone", dec7notice.indexOf("表示日にはこの告知がかかっています") !== -1 && dec7notice.indexOf("ゆふりん") !== -1 && dec7notice.indexOf("3784") !== -1 && dec7notice.indexOf("404") !== -1, dec7notice);
   check("dec7 not a live claim", dec7notice.indexOf("リアルタイムの運行情報ではありません") !== -1);
   var dec7yufuin = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆふいん号')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec7 yufuingo suspended", dec7yufuin.indexOf("運休") !== -1 && dec7yufuin.indexOf("10:59") !== -1, dec7yufuin);
@@ -268,6 +269,33 @@ async function main() {
   check("dec7 aru afternoon scheduled", dec7pm.indexOf("運転予定") !== -1 && dec7pm.indexOf("15:00頃") !== -1, dec7pm);
   var dec7kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr, #jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec7 kanpachi not from monday", dec7kan.indexOf("かんぱち") !== -1 && dec7kan.indexOf("未確認") !== -1 && dec7kan.indexOf("運転予定") === -1, dec7kan);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-10");
+  check("dec10 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月10日（木）") !== -1);
+  var dec10notice = await evalIn("document.getElementById('disruption-panel').innerText");
+  check("dec10 yufurin applies", dec10notice.indexOf("ゆふりん") !== -1 && dec10notice.indexOf("表示日にはこの告知がかかっています") !== -1, dec10notice);
+  check("dec10 rain page not current", dec10notice.indexOf("3784") !== -1 && dec10notice.indexOf("404") !== -1 && dec10notice.indexOf("始発から運行見合わせ") === -1, dec10notice);
+  check("dec10 not a live claim", dec10notice.indexOf("リアルタイムの運行情報ではありません") !== -1);
+  var dec10yufuin = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆふいん号')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 yufuingo not suspended", dec10yufuin.indexOf("10:59") !== -1 && dec10yufuin.indexOf("運休") === -1, dec10yufuin);
+  var dec10yuno = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆのかぜ')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 yunokaze not suspended", dec10yuno.indexOf("ゆのかぜ") !== -1 && dec10yuno.indexOf("運休") === -1, dec10yuno);
+  var dec1036 = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('36')!==-1 && tr.cells[0].innerText.indexOf('8:35')===0;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 route 36 weekday", dec1036.indexOf("8:35") !== -1 && dec1036.indexOf("運休") === -1, dec1036);
+  var dec10late = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('19:11')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 weekday hides weekend 19:11", dec10late === "", dec10late);
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot10 = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec10 mori3 only at 12:27", slot10.indexOf("ゆふいんの森3号") !== -1 && slot10.indexOf("運転予定") !== -1 && slot10.indexOf("ゆふ73号は運転設定なし") !== -1 && slot10.split("12:27\t").length === 2, slot10);
+  var dec10aru = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午前便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 aru morning unconfirmed", dec10aru.indexOf("未確認") !== -1 && dec10aru.indexOf("運転予定") === -1 && dec10aru.indexOf("運転設定なし") === -1, dec10aru);
+  await evalIn("document.getElementById('tab-dep').click()");
+  await sleep(100);
+  var dec10pm = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午後便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 aru afternoon unconfirmed", dec10pm.indexOf("未確認") !== -1 && dec10pm.indexOf("15:00頃") !== -1 && dec10pm.indexOf("運転予定") === -1, dec10pm);
+  var dec10kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr, #jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec10 kanpachi not from thursday", dec10kan.indexOf("かんぱち") !== -1 && dec10kan.indexOf("未確認") !== -1 && dec10kan.indexOf("運転予定") === -1, dec10kan);
   fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
   await cdp(ws, "Emulation.setDeviceMetricsOverride", {
     width: 1280, height: 900, deviceScaleFactor: 1, mobile: false
@@ -284,6 +312,17 @@ async function main() {
   await sleep(200);
   var dec4busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
   fs.writeFileSync("/opt/cursor/artifacts/dec4-disruption-desktop.png", Buffer.from(dec4busShot.data, "base64"));
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-10");
+  await evalIn("window.scrollTo(0, 0)");
+  await sleep(200);
+  var dec10busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec10-disruption-desktop.png", Buffer.from(dec10busShot.data, "base64"));
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(150);
+  await evalIn("(function(){var el=[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;})[0]; if(!el) return; var y=el.getBoundingClientRect().top+window.scrollY-80; window.scrollTo(0, y);})()");
+  await sleep(200);
+  var dec10jrShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec10-jr-desktop.png", Buffer.from(dec10jrShot.data, "base64"));
 
   await evalIn("document.querySelector('#group-seg button[data-value=\"fukuoka\"]').click()");
   await sleep(50);
