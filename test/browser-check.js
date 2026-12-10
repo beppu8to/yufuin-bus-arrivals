@@ -117,7 +117,7 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-12-10 06:38–06:42 JST") !== -1);
+  check("checked window", todayText.indexOf("2026-12-11 06:36–06:45 JST") !== -1);
   var nov7panel = await evalIn("document.getElementById('disruption-panel').innerText");
   check("dec7 rain not current on other dates", nov7panel.indexOf("3784") !== -1 && nov7panel.indexOf("404") !== -1 && nov7panel.indexOf("始発から運行見合わせ") === -1, nov7panel);
   check("dec5 caution is not a suspension", todayText.indexOf("3841") !== -1 && todayText.indexOf("公式PDFの時刻変更や運休ではなく") !== -1);
@@ -296,6 +296,43 @@ async function main() {
   check("dec10 aru afternoon unconfirmed", dec10pm.indexOf("未確認") !== -1 && dec10pm.indexOf("15:00頃") !== -1 && dec10pm.indexOf("運転予定") === -1, dec10pm);
   var dec10kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr, #jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec10 kanpachi not from thursday", dec10kan.indexOf("かんぱち") !== -1 && dec10kan.indexOf("未確認") !== -1 && dec10kan.indexOf("運転予定") === -1, dec10kan);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-11");
+  check("dec11 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月11日（金）") !== -1);
+  var dec11notice = await evalIn("document.getElementById('disruption-panel').innerText");
+  check("dec11 yufurin applies", dec11notice.indexOf("ゆふりん") !== -1 && dec11notice.indexOf("表示日にはこの告知がかかっています") !== -1, dec11notice);
+  check("dec11 year-end not today", dec11notice.indexOf("3300") !== -1 && dec11notice.indexOf("表示日のダイヤとは別の予定です") !== -1 && dec11notice.indexOf("表示日はこの年末年始の期間です") === -1, dec11notice);
+  check("dec11 rain not current", dec11notice.indexOf("3784") !== -1 && dec11notice.indexOf("404") !== -1, dec11notice);
+  var dec11yufuin = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆふいん号')!==-1 && tr.cells[0].innerText.indexOf('10:59')===0;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec11 yufuingo not suspended", dec11yufuin.indexOf("10:59") !== -1 && dec11yufuin.indexOf("運休") === -1, dec11yufuin);
+  var dec11yuno = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆのかぜ')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec11 yunokaze not suspended", dec11yuno.indexOf("ゆのかぜ") !== -1 && dec11yuno.indexOf("運休") === -1, dec11yuno);
+  var dec1136 = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('36')!==-1 && tr.cells[0].innerText.indexOf('8:35')===0;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec11 route 36 weekday", dec1136.indexOf("8:35") !== -1 && dec1136.indexOf("運休") === -1 && dec1136.indexOf("特別ダイヤ外") === -1, dec1136);
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot11 = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec11 mori3 only at 12:27", slot11.indexOf("ゆふいんの森3号") !== -1 && slot11.indexOf("運転予定") !== -1 && slot11.indexOf("ゆふ73号は運転設定なし") !== -1 && slot11.split("12:27\t").length === 2, slot11);
+  var dec11aru = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec11 aru unconfirmed", dec11aru.indexOf("或る列車 午前便") !== -1 && dec11aru.indexOf("未確認") !== -1 && dec11aru.indexOf("運転予定") === -1, dec11aru);
+  await evalIn("document.getElementById('tab-dep').click()");
+  await sleep(100);
+  var dec11pm = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午後便')!==-1 || tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec11 aru afternoon and ichiroku unconfirmed", dec11pm.indexOf("或る列車 午後便") !== -1 && dec11pm.indexOf("いちろく") !== -1 && dec11pm.indexOf("運転予定") === -1 && dec11pm.indexOf("未確認") !== -1, dec11pm);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-31");
+  check("dec31 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月31日（木）") !== -1);
+  await evalIn("document.querySelector('#day-seg button[data-value=\"weekend\"]').click()");
+  await sleep(50);
+  var dec31early = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('8:34')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec31 drops weekend 8:34", dec31early.indexOf("特別ダイヤ外") !== -1 && dec31early.indexOf("36") !== -1, dec31early);
+  var dec31kept = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('9:12')===0 && tr.innerText.indexOf('36')!==-1;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec31 keeps 9:12", dec31kept.indexOf("9:12") !== -1 && dec31kept.indexOf("特別ダイヤ外") === -1 && dec31kept.indexOf("運休") === -1, dec31kept);
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-29");
+  await evalIn("document.querySelector('#day-seg button[data-value=\"weekend\"]').click()");
+  await sleep(50);
+  var dec29early = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('8:34')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec29 keeps weekend 8:34", dec29early.indexOf("8:34") !== -1 && dec29early.indexOf("特別ダイヤ外") === -1, dec29early);
   fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
   await cdp(ws, "Emulation.setDeviceMetricsOverride", {
     width: 1280, height: 900, deviceScaleFactor: 1, mobile: false
@@ -312,11 +349,18 @@ async function main() {
   await sleep(200);
   var dec4busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
   fs.writeFileSync("/opt/cursor/artifacts/dec4-disruption-desktop.png", Buffer.from(dec4busShot.data, "base64"));
-  await open("http://127.0.0.1:" + port + "/?date=2026-12-10");
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-11");
   await evalIn("window.scrollTo(0, 0)");
   await sleep(200);
-  var dec10busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
-  fs.writeFileSync("/opt/cursor/artifacts/dec10-disruption-desktop.png", Buffer.from(dec10busShot.data, "base64"));
+  var dec11busShot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec11-disruption-desktop.png", Buffer.from(dec11busShot.data, "base64"));
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-31");
+  await evalIn("document.querySelector('#day-seg button[data-value=\"weekend\"]').click()");
+  await sleep(80);
+  await evalIn("(function(){var el=[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('8:34')===0;})[0]; if(!el) return; window.scrollTo(0, el.getBoundingClientRect().top+window.scrollY-80);})()");
+  await sleep(200);
+  var dec31shot = await cdp(ws, "Page.captureScreenshot", { format: "png" }, session);
+  fs.writeFileSync("/opt/cursor/artifacts/dec31-route36-desktop.png", Buffer.from(dec31shot.data, "base64"));
   await evalIn("document.getElementById('tab-jr').click()");
   await sleep(150);
   await evalIn("(function(){var el=[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;})[0]; if(!el) return; var y=el.getBoundingClientRect().top+window.scrollY-80; window.scrollTo(0, y);})()");
