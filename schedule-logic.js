@@ -150,6 +150,14 @@
           extra: "12月3日は定期点検のため全便運休。"
         };
       }
+      if (date === "2026-12-07") {
+        return {
+          active: false,
+          badge: "運休",
+          className: "is-suspended",
+          extra: "12月7日は、6:30現在の運行状況で雨のため始発から運行見合わせ。時刻表の改正ではなく、この朝以降の再開は未確認です。"
+        };
+      }
       if (date < "2026-10-07" || date > "2026-12-13") {
         return {
           active: false,
@@ -158,6 +166,14 @@
           extra: "掲載期間は2026年10月7日〜12月13日。期間の外は運行日にしません。"
         };
       }
+    }
+    if (route.indexOf("ゆふいん号") !== -1 && date === "2026-12-07") {
+      return {
+        active: false,
+        badge: "運休",
+        className: "is-suspended",
+        extra: "12月7日は、6:30現在の運行状況で由布院駅前・西鉄天神とも始発から運行見合わせ。時刻表の改正ではなく、この朝以降の再開は未確認です。"
+      };
     }
     if (route.indexOf("37") === 0) {
       if (date < "2026-04-04" || date > "2026-11-29") {
@@ -176,6 +192,28 @@
         className: "is-inactive",
         extra: "この時刻の適用期間は" + row.periodFrom + "〜" + row.periodTo + "です。"
       };
+    }
+    if (route.indexOf("36") === 0 && (
+      date === "2026-12-31" || date === "2027-01-01" || date === "2027-01-02" || date === "2027-01-03"
+    )) {
+      var omittedOnYearEnd = {
+        "6:56": 1,
+        "8:34": 1,
+        "9:32": 1,
+        "10:22": 1,
+        "12:02": 1,
+        "12:10": 1,
+        "14:05": 1,
+        "15:05": 1
+      };
+      if (omittedOnYearEnd[row.time]) {
+        return {
+          active: false,
+          badge: "特別ダイヤ外",
+          className: "is-inactive",
+          extra: "12月31日〜1月3日の36番は年末年始特別ダイヤで、この便はありません。12月29日・30日は土日祝ダイヤのままです。"
+        };
+      }
     }
     return { active: true, badge: "", className: "", extra: "" };
   }
@@ -580,7 +618,9 @@
       var on = noticeApplies(n, selectedDate);
       html += '<article class="notice notice-planned">' +
         "<h3>" + esc(n.route) + " <span class=\"status-badge plan-unconfirmed\">予定</span></h3>" +
-        "<p>" + esc(n.summary) + (on ? " 表示日がこの運休日です。" : " 表示日の運休とは別の予定です。") + "</p>" +
+        "<p>" + esc(n.summary) + (on
+          ? esc(n.applies_note || " 表示日がこの運休日です。")
+          : esc(n.not_applies_note || " 表示日の運休とは別の予定です。")) + "</p>" +
         '<p class="notice-meta"><a href="' + esc(n.source_url) + '">告知原文</a>';
       if (n.relevance_source_url) html += ' ・ <a href="' + esc(n.relevance_source_url) + '">別府–湯布院コースの告知</a>';
       html += "<br>" + esc(n.source_time_note || "") + " " + esc(n.relevance || "") + "</p></article>";
