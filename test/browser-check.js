@@ -117,7 +117,7 @@ async function main() {
   check("disruption heading", todayText.indexOf("由布院に関係する運休・遅延のお知らせ") !== -1);
   check("not realtime", todayText.indexOf("リアルタイムの運行情報ではありません") !== -1);
   check("yufurin suspension", todayText.indexOf("全便運休") !== -1);
-  check("checked window", todayText.indexOf("2026-12-14 06:41–06:55 JST") !== -1);
+  check("checked window", todayText.indexOf("2026-12-15 06:44–06:55 JST") !== -1);
   var nov7panel = await evalIn("document.getElementById('disruption-panel').innerText");
   check("dec7 rain not current on other dates", nov7panel.indexOf("3784") !== -1 && nov7panel.indexOf("404") !== -1 && nov7panel.indexOf("始発から運行見合わせ") === -1, nov7panel);
   check("dec5 caution is not a suspension", todayText.indexOf("3841") !== -1 && todayText.indexOf("公式PDFの時刻変更や運休ではなく") !== -1);
@@ -400,6 +400,33 @@ async function main() {
   check("dec14 aru afternoon scheduled", dec14pm.indexOf("運転予定") !== -1 && dec14pm.indexOf("15:00頃") !== -1 && dec14pm.indexOf("運行状況未確認") !== -1, dec14pm);
   var dec14ichi = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
   check("dec14 ichiroku unconfirmed", dec14ichi.indexOf("いちろく") !== -1 && dec14ichi.indexOf("未確認") !== -1 && dec14ichi.indexOf("運転予定") === -1, dec14ichi);
+
+  await open("http://127.0.0.1:" + port + "/?date=2026-12-15");
+  check("dec15 date", (await evalIn("document.getElementById('date-readout').innerText")).indexOf("2026年12月15日（火）") !== -1);
+  var dec15notice = await evalIn("document.getElementById('disruption-panel').innerText");
+  check("dec15 yunokaze winter applies", dec15notice.indexOf("別府周遊コース") !== -1 && dec15notice.indexOf("表示日にはこの告知がかかっています") !== -1, dec15notice);
+  check("dec15 yufurin applies", dec15notice.indexOf("ゆふりん") !== -1 && dec15notice.indexOf("表示日にはこの告知がかかっています") !== -1, dec15notice);
+  check("dec15 weekday selected", (await evalIn("document.querySelector('#day-seg button[aria-pressed=\"true\"]').innerText")).indexOf("平日") !== -1);
+  var dec15weekday36 = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('8:35')===0 && tr.innerText.indexOf('36')!==-1;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec15 weekday 8:35 runs", dec15weekday36.indexOf("8:35") !== -1 && dec15weekday36.indexOf("運休") === -1 && dec15weekday36.indexOf("特別ダイヤ外") === -1, dec15weekday36);
+  var dec15yuno = await evalIn("[].slice.call(document.querySelectorAll('#chrono-body tr')).filter(function(tr){return tr.innerText.indexOf('ゆのかぜ')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 yunokaze suspended", dec15yuno.indexOf("ゆのかぜ") !== -1 && dec15yuno.indexOf("運休") !== -1, dec15yuno);
+  await evalIn("document.getElementById('tab-jr').click()");
+  await sleep(100);
+  var slot15 = await evalIn("[].slice.call(document.querySelectorAll('#jr-chrono-body tr')).filter(function(tr){return tr.cells[0].innerText.indexOf('12:27')===0;}).map(function(tr){return tr.innerText;}).join('|')");
+  check("dec15 mori3 only at 12:27", slot15.indexOf("ゆふいんの森3号") !== -1 && slot15.indexOf("運転予定") !== -1 && slot15.indexOf("ゆふ73号は運転設定なし") !== -1 && slot15.split("12:27\t").length === 2, slot15);
+  var dec15aru = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午前便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 aru morning unconfirmed", dec15aru.indexOf("或る列車 午前便") !== -1 && dec15aru.indexOf("未確認") !== -1 && dec15aru.indexOf("運転予定") === -1, dec15aru);
+  var dec15kan = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('かんぱち')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 kanpachi not from tuesday", dec15kan.indexOf("かんぱち") !== -1 && dec15kan.indexOf("未確認") !== -1 && dec15kan.indexOf("運転予定") === -1, dec15kan);
+  var dec15course = await evalIn("[].slice.call(document.querySelectorAll('#jr-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('由布院コース')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 yufuin course times unknown", dec15course.indexOf("由布院コース") !== -1 && dec15course.indexOf("時刻未確認") !== -1 && dec15course.indexOf("14:58") === -1, dec15course);
+  await evalIn("document.getElementById('tab-dep').click()");
+  await sleep(100);
+  var dec15pm = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('或る列車 午後便')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 aru afternoon unconfirmed", dec15pm.indexOf("或る列車 午後便") !== -1 && dec15pm.indexOf("未確認") !== -1 && dec15pm.indexOf("運転予定") === -1 && dec15pm.indexOf("15:00頃") !== -1, dec15pm);
+  var dec15ichi = await evalIn("[].slice.call(document.querySelectorAll('#jr-dep-seasonal-body tr')).filter(function(tr){return tr.innerText.indexOf('いちろく')!==-1;}).map(function(tr){return tr.innerText;}).join('\\n')");
+  check("dec15 ichiroku not from tuesday", dec15ichi.indexOf("いちろく") !== -1 && dec15ichi.indexOf("未確認") !== -1 && dec15ichi.indexOf("運転予定") === -1, dec15ichi);
 
   fs.mkdirSync("/opt/cursor/artifacts", { recursive: true });
   await cdp(ws, "Emulation.setDeviceMetricsOverride", {
