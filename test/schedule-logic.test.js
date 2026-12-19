@@ -105,7 +105,21 @@ assert.strictEqual(planned("aru_am", "2026-11-15"), "scheduled");
 assert.strictEqual(planned("ichiroku", "2026-11-16"), "unconfirmed");
 assert.strictEqual(planned("kanpachi", "2026-11-16"), "unconfirmed");
 assert.strictEqual(trains.kanpachi.operation.reference_weekday_pattern_must_not_generate_dates, true);
-assert.deepStrictEqual(trains.kanpachi.operation.scheduled_dates, []);
+assert.deepStrictEqual(trains.kanpachi.operation.scheduled_dates, [
+  "2026-12-03", "2026-12-05", "2026-12-07", "2026-12-10", "2026-12-12",
+  "2026-12-14", "2026-12-17", "2026-12-19", "2026-12-21"
+]);
+assert.ok(trains.kanpachi.operation.non_scheduled_dates.indexOf("2026-11-15") !== -1);
+assert.deepStrictEqual(trains.ichiroku.operation.scheduled_dates, [
+  "2026-11-15", "2026-12-01", "2026-12-04", "2026-12-06", "2026-12-08",
+  "2026-12-11", "2026-12-13", "2026-12-15", "2026-12-18", "2026-12-20"
+]);
+assert.strictEqual(trains.kanpachi.live_status, "unconfirmed");
+assert.strictEqual(trains.ichiroku.live_status, "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2027-01-04"), "unconfirmed");
+assert.strictEqual(planned("ichiroku", "2027-01-04"), "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2027-02-01"), "unconfirmed");
+assert.strictEqual(planned("ichiroku", "2027-02-01"), "unconfirmed");
 
 assert.strictEqual(logic.evaluateTrain(trains.aru_am, "2026-11-07").arrival_display, "14:08頃");
 assert.strictEqual(logic.evaluateTrain(trains.aru_pm, "2026-11-07").departure_display, "15:00頃");
@@ -133,8 +147,6 @@ assert.ok(logic.evaluateTrain(trains.aru_am, "2026-11-03").summary.indexOf("運�
   assert.strictEqual(planned("aru_am", ymd), "unconfirmed", ymd);
   assert.strictEqual(planned("aru_pm", ymd), "unconfirmed", ymd);
   assert.ok(logic.evaluateTrain(trains.aru_am, ymd).summary.indexOf("運休の証明ではなく") !== -1, ymd);
-  assert.strictEqual(planned("kanpachi", ymd), "unconfirmed", ymd);
-  assert.strictEqual(planned("ichiroku", ymd), "unconfirmed", ymd);
   assert.strictEqual(planned("sevenstars_yufuin", ymd), "unconfirmed", ymd);
   assert.strictEqual(planned("sevenstars_waita", ymd), "unconfirmed", ymd);
   assert.strictEqual(planned("sevenstars_premium_b", ymd), "unconfirmed", ymd);
@@ -152,16 +164,16 @@ assert.strictEqual(logic.evaluateTrain(trains.mori4, "2026-12-06").counts_as_act
 assert.strictEqual(logic.evaluateTrain(trains.yufu74, "2026-12-06").counts_as_active, false);
 assert.strictEqual(planned("aru_am", "2026-12-06"), "scheduled");
 assert.strictEqual(planned("aru_pm", "2026-12-06"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-06"), "unconfirmed");
-assert.strictEqual(planned("kanpachi", "2026-12-06"), "unconfirmed");
+assert.strictEqual(planned("ichiroku", "2026-12-06"), "scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-06"), "not_scheduled");
 assert.strictEqual(logic.evaluateTrain(trains.mori3, "2026-12-07").counts_as_active, true);
 assert.strictEqual(logic.evaluateTrain(trains.yufu73, "2026-12-07").counts_as_active, false);
 assert.strictEqual(logic.evaluateTrain(trains.mori4, "2026-12-07").counts_as_active, true);
 assert.strictEqual(logic.evaluateTrain(trains.yufu74, "2026-12-07").counts_as_active, false);
 assert.strictEqual(planned("aru_am", "2026-12-07"), "unconfirmed");
 assert.strictEqual(planned("aru_pm", "2026-12-07"), "scheduled");
-assert.strictEqual(planned("kanpachi", "2026-12-07"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-07"), "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2026-12-07"), "scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-07"), "not_scheduled");
 
 ["2026-12-05", "2027-01-16", "2027-01-17", "2027-02-28"].forEach(function (ymd) {
   assert.strictEqual(planned("mori3", ymd), "scheduled", ymd);
@@ -435,9 +447,9 @@ assert.ok(card.indexOf("或る列車 午前便") !== -1);
 assert.ok(card.indexOf("運転予定") !== -1);
 assert.ok(card.indexOf("運行状況未確認") !== -1);
 assert.ok(card.indexOf("平常運転") === -1);
-assert.ok(card.indexOf("2026-12-16 06:45 JST") !== -1);
-assert.strictEqual(seasonal.checked_at, "2026-12-16T06:45:00+09:00");
-assert.strictEqual(seasonal.research_date, "2026-12-16");
+assert.ok(card.indexOf("2026-12-20 06:50 JST") !== -1);
+assert.strictEqual(seasonal.checked_at, "2026-12-20T06:50:00+09:00");
+assert.strictEqual(seasonal.research_date, "2026-12-20");
 function sourceById(id) {
   return seasonal.sources.filter(function (s) { return s.id === id; })[0];
 }
@@ -448,34 +460,34 @@ assert.strictEqual(sourceById("yufu73_detail").checked_at, "2026-12-16T06:45:00+
 assert.strictEqual(sourceById("yufu74_detail").checked_at, "2026-12-16T06:45:00+09:00");
 assert.strictEqual(sourceById("aru_times").checked_at, "2026-12-16T06:45:00+09:00");
 assert.strictEqual(sourceById("kanpachi_news").checked_at, "2026-12-16T06:45:00+09:00");
-assert.strictEqual(sourceById("kanpachi_info").checked_at, "2026-12-16T06:45:00+09:00");
+assert.strictEqual(sourceById("kanpachi_info").checked_at, "2026-12-20T06:50:00+09:00");
 assert.strictEqual(sourceById("kanpachi_reserve").checked_at, "2026-12-16T06:45:00+09:00");
 assert.strictEqual(sourceById("seven_news").checked_at, "2026-11-15T06:53:16+09:00");
 assert.ok(sourceById("seven_news").notes.indexOf("maintenance") !== -1);
 var todayById = {};
 seasonal.today.forEach(function (row) { todayById[row.train_id] = row; });
-["mori1", "mori2", "mori3", "mori4", "mori5", "mori6"].forEach(function (id) {
+["mori1", "mori2", "mori3", "mori4", "mori5", "mori6", "aru_am", "ichiroku"].forEach(function (id) {
   assert.strictEqual(todayById[id].planned_status, "scheduled", "today " + id);
-  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-16"), "today matches calendar " + id);
+  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-20"), "today matches calendar " + id);
 });
-["yufu73", "yufu74", "sevenstars_qualita_1128"].forEach(function (id) {
+["yufu73", "yufu74", "kanpachi", "sevenstars_qualita_1128"].forEach(function (id) {
   assert.strictEqual(todayById[id].planned_status, "not_scheduled", "today " + id);
-  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-16"), "today matches calendar " + id);
+  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-20"), "today matches calendar " + id);
 });
-["aru_am", "aru_pm", "kanpachi", "ichiroku", "sevenstars_yufuin", "sevenstars_waita", "sevenstars_premium_b"].forEach(function (id) {
+["aru_pm", "sevenstars_yufuin", "sevenstars_waita", "sevenstars_premium_b"].forEach(function (id) {
   assert.strictEqual(todayById[id].planned_status, "unconfirmed", "today " + id);
-  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-16"), "today matches calendar " + id);
+  assert.strictEqual(todayById[id].planned_status, planned(id, "2026-12-20"), "today matches calendar " + id);
 });
 assert.ok(todayById.sevenstars_premium_b.note.indexOf("Nov 7-8") !== -1);
 assert.ok(todayById.sevenstars_premium_b.note.indexOf("unverified") !== -1);
-assert.ok(todayById.sevenstars_premium_b.note.indexOf("2026-12-16") !== -1);
-assert.ok(todayById.kanpachi.note.indexOf("Wednesday") !== -1);
-assert.ok(todayById.kanpachi.note.indexOf("not generated") !== -1);
-assert.ok(todayById.ichiroku.note.indexOf("Wednesday") !== -1);
-assert.ok(todayById.ichiroku.note.indexOf("not generated") !== -1);
+assert.ok(todayById.sevenstars_premium_b.note.indexOf("2026-12-20") !== -1);
+assert.ok(todayById.kanpachi.note.indexOf("2026-12-20") !== -1);
+assert.ok(todayById.kanpachi.note.indexOf("not a disruption") !== -1);
+assert.ok(todayById.ichiroku.note.indexOf("2026-12-20") !== -1);
+assert.ok(todayById.ichiroku.note.indexOf("orange") !== -1);
 assert.ok(todayById.sevenstars_waita.note.indexOf("not a published") !== -1);
 assert.ok(todayById.sevenstars_yufuin.note.indexOf("tour departure") !== -1);
-assert.ok(todayById.aru_am.note.indexOf("does not list") !== -1);
+assert.ok(todayById.aru_am.note.indexOf("morning direction only") !== -1);
 var onDec13 = logic.renderDisruption(disruption, "2026-12-13", fixedNow);
 assert.ok(onDec13.indexOf("表示日にはこの告知がかかっています") !== -1);
 assert.ok(onDec13.indexOf("別府周遊コース") !== -1);
@@ -484,8 +496,8 @@ assert.strictEqual(planned("aru_pm", "2026-12-07"), "scheduled");
 assert.strictEqual(planned("aru_am", "2026-12-12"), "scheduled");
 assert.strictEqual(planned("aru_pm", "2026-12-12"), "scheduled");
 assert.strictEqual(planned("aru_pm", "2026-12-11"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-12"), "unconfirmed");
-assert.strictEqual(planned("kanpachi", "2026-12-12"), "unconfirmed");
+assert.strictEqual(planned("ichiroku", "2026-12-12"), "not_scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-12"), "scheduled");
 assert.strictEqual(planned("mori3", "2026-12-12"), "scheduled");
 assert.strictEqual(planned("yufu73", "2026-12-12"), "not_scheduled");
 assert.strictEqual(logic.busDayForDate("2026-12-12"), "weekend");
@@ -497,8 +509,8 @@ assert.strictEqual(planned("mori3", "2026-12-14"), "scheduled");
 assert.strictEqual(planned("mori4", "2026-12-14"), "scheduled");
 assert.strictEqual(planned("yufu73", "2026-12-14"), "not_scheduled");
 assert.strictEqual(planned("yufu74", "2026-12-14"), "not_scheduled");
-assert.strictEqual(planned("kanpachi", "2026-12-14"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-14"), "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2026-12-14"), "scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-14"), "not_scheduled");
 assert.strictEqual(logic.busDayForDate("2026-12-15"), "weekday");
 assert.strictEqual(planned("aru_am", "2026-12-15"), "unconfirmed");
 assert.strictEqual(planned("aru_pm", "2026-12-15"), "unconfirmed");
@@ -506,8 +518,8 @@ assert.strictEqual(planned("mori3", "2026-12-15"), "scheduled");
 assert.strictEqual(planned("mori4", "2026-12-15"), "scheduled");
 assert.strictEqual(planned("yufu73", "2026-12-15"), "not_scheduled");
 assert.strictEqual(planned("yufu74", "2026-12-15"), "not_scheduled");
-assert.strictEqual(planned("kanpachi", "2026-12-15"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-15"), "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2026-12-15"), "not_scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-15"), "scheduled");
 assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-15").active, false);
 assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-15").badge, "運休");
 assert.strictEqual(logic.busRowStatus(route36, "2026-12-15").active, true);
@@ -518,11 +530,32 @@ assert.strictEqual(planned("mori3", "2026-12-16"), "scheduled");
 assert.strictEqual(planned("mori4", "2026-12-16"), "scheduled");
 assert.strictEqual(planned("yufu73", "2026-12-16"), "not_scheduled");
 assert.strictEqual(planned("yufu74", "2026-12-16"), "not_scheduled");
-assert.strictEqual(planned("kanpachi", "2026-12-16"), "unconfirmed");
-assert.strictEqual(planned("ichiroku", "2026-12-16"), "unconfirmed");
+assert.strictEqual(planned("kanpachi", "2026-12-16"), "not_scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-16"), "not_scheduled");
 assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-16").active, false);
 assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-16").badge, "運休");
 assert.strictEqual(logic.busRowStatus(route36, "2026-12-16").active, true);
+assert.strictEqual(logic.busDayForDate("2026-12-20"), "weekend");
+assert.strictEqual(planned("aru_am", "2026-12-20"), "scheduled");
+assert.strictEqual(planned("aru_pm", "2026-12-20"), "unconfirmed");
+assert.strictEqual(planned("mori3", "2026-12-20"), "scheduled");
+assert.strictEqual(planned("mori4", "2026-12-20"), "scheduled");
+assert.strictEqual(planned("yufu73", "2026-12-20"), "not_scheduled");
+assert.strictEqual(planned("yufu74", "2026-12-20"), "not_scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-20"), "not_scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-20"), "scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-03"), "scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-03"), "not_scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-04"), "not_scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-04"), "scheduled");
+assert.strictEqual(planned("kanpachi", "2026-12-02"), "not_scheduled");
+assert.strictEqual(planned("ichiroku", "2026-12-02"), "not_scheduled");
+assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-20").active, false);
+assert.strictEqual(logic.busRowStatus(yunokaze, "2026-12-20").badge, "運休");
+assert.strictEqual(logic.evaluateTrain(trains.kanpachi, "2026-12-20").counts_as_active, false);
+assert.strictEqual(logic.evaluateTrain(trains.ichiroku, "2026-12-20").counts_as_active, true);
+assert.strictEqual(logic.evaluateTrain(trains.ichiroku, "2026-12-20").departure_display, "12:27");
+assert.strictEqual(logic.evaluateTrain(trains.kanpachi, "2026-12-20").arrival_display, "15:41");
 
 assert.ok(html.indexOf('id="disruption-heading"') !== -1);
 assert.ok(html.indexOf("data/seasonal-trains.js") !== -1);
