@@ -235,7 +235,12 @@
   }
 
   function partitionBus(rows, day, group, date) {
-    var matched = filterByDayGroup(rows, day, group);
+    var matched = filterByDayGroup(rows, day, group).filter(function (row) {
+      if (!row.hideOutsidePeriod) return true;
+      if (row.periodFrom && date < row.periodFrom) return false;
+      if (row.periodTo && date > row.periodTo) return false;
+      return true;
+    });
     var active = [];
     var inactive = [];
     matched.forEach(function (row) {
